@@ -78,7 +78,7 @@ export function SiteHeader() {
         <a href="/#how-it-works">A better way to eat well <Arrow diagonal /></a>
       </div>
 
-      <header className={`site-header ${menuOpen ? "is-menu-open" : ""}`}>
+      <header className={`site-header ${menuOpen ? "menu-open" : ""}`}>
         <a className="brand" href="/" aria-label="LeanBox home">
           <BrandMark />
           <span>LEANBOX<small>@leanbox.meal</small></span>
@@ -115,11 +115,10 @@ export function SiteHeader() {
             type="button"
             className={`menu-toggle ${menuOpen ? "is-open" : ""}`}
             onClick={() => setMenuOpen(!menuOpen)}
-            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
-            aria-controls="mobile-nav-drawer"
+            aria-controls="site-menu"
           >
-            <span />
             <span />
             <span />
           </button>
@@ -127,34 +126,33 @@ export function SiteHeader() {
       </header>
 
       {menuOpen && (
-        <div className="mobile-drawer" id="mobile-nav-drawer">
-          <div className="mobile-drawer-inner">
-            <p className="mobile-drawer-label">PRECISION NUTRITION · GUWAHATI</p>
-            <nav className="mobile-nav-links" aria-label="Mobile navigation">
-              {navLinks.map((item, idx) => (
+        <div className="menu-panel" id="site-menu">
+          <div className="section-wrap menu-inner">
+            <div className="menu-caption">
+              PRECISION NUTRITION · GUWAHATI <span>—</span>
+            </div>
+            <nav aria-label="Mobile navigation">
+              {navLinks.map((item, i) => (
                 <a
                   key={item.href}
                   href={item.href}
                   className={pathname === item.href ? "active" : ""}
                   onClick={() => setMenuOpen(false)}
                 >
-                  <small>0{idx + 1}</small>
+                  <small>0{i + 1}</small>
                   <span>{item.label}</span>
-                  <Arrow />
+                  <Arrow diagonal />
                 </a>
               ))}
             </nav>
 
-            <div className="mobile-drawer-actions">
-              <a
-                className="button button-orange mobile-drawer-cta"
-                href="/signup"
-                onClick={() => setMenuOpen(false)}
-              >
-                Start subscription <Arrow />
+            <div className="menu-cta-wrap">
+              <a className="menu-cta-button" href="/signup" onClick={() => setMenuOpen(false)}>
+                <span>Start subscription</span>
+                <Arrow />
               </a>
               {user ? (
-                <div className="mobile-auth-row">
+                <div className="menu-auth-row">
                   <a className="button button-outline" href="/dashboard" onClick={() => setMenuOpen(false)}>
                     My box
                   </a>
@@ -163,15 +161,20 @@ export function SiteHeader() {
                   </button>
                 </div>
               ) : (
-                <a className="button button-outline mobile-drawer-login" href="/login" onClick={() => setMenuOpen(false)}>
-                  Member log in
+                <a className="menu-login-link" href="/login" onClick={() => setMenuOpen(false)}>
+                  Member log in <Arrow />
                 </a>
               )}
             </div>
 
-            <div className="mobile-drawer-foot">
-              <p>19, Satya Bora Road, Uzanbazar, Guwahati-781001</p>
-              <a href="tel:+918812862976">+91 88128 62976</a>
+            <div className="menu-bottom">
+              <p>
+                PRECISION NUTRITION.<br />
+                19, SATYA BORA ROAD, UZANBAZAR, GUWAHATI.
+              </p>
+              <a href="/contact" onClick={() => setMenuOpen(false)}>
+                GET IN TOUCH <Arrow />
+              </a>
             </div>
           </div>
         </div>

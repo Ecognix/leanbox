@@ -10,183 +10,203 @@ import {
   leanboxPhoneRaw,
 } from "../../lib/location";
 
+function Arrow() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="icon-arrow">
+      <path d="M3.5 10h12m-5-5 5 5-5 5" />
+    </svg>
+  );
+}
+
 export default function ContactPage() {
   const [form, setForm] = useState({
     name: "",
+    email: "",
     phone: "",
-    area: "",
     topic: "Subscription inquiry",
+    area: "",
+    goal: "Body recomposition",
     message: "",
   });
   const [brief, setBrief] = useState("");
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState("");
 
-  function handleSubmit(event) {
+  function makeBrief(event) {
     event.preventDefault();
-    const text = `Hello LeanBox Guwahati,\n\nName: ${form.name}\nPhone: ${form.phone}\nArea / PIN: ${form.area || "Guwahati"}\nInquiry: ${form.topic}\n\nMessage:\n${form.message}`;
+    const text = `Hello LeanBox Guwahati,\n\nName: ${form.name}\nEmail: ${form.email || "Not provided"}\nPhone: ${form.phone}\nTopic: ${form.topic}\nArea / PIN: ${form.area || "Guwahati"}\nGoal focus: ${form.goal}\n\nMessage:\n${form.message}`;
     setBrief(text);
-    setCopied(false);
+    setStatus("");
   }
 
   async function copyBrief() {
     try {
       await navigator.clipboard.writeText(brief);
-      setCopied(true);
+      setStatus("Brief copied! Paste it into WhatsApp or email to LeanBox.");
     } catch {
-      setCopied(false);
+      setStatus("Could not copy automatically. Please select and copy the text below.");
     }
   }
 
   const whatsappUrl = brief
     ? `https://wa.me/${leanboxPhoneRaw}?text=${encodeURIComponent(brief)}`
-    : `https://wa.me/${leanboxPhoneRaw}?text=${encodeURIComponent("Hello LeanBox, I would like to inquire about a meal subscription in Guwahati.")}`;
+    : `https://wa.me/${leanboxPhoneRaw}?text=${encodeURIComponent("Hello LeanBox Guwahati, I would like to inquire about a meal subscription.")}`;
 
   return (
     <main className="inner-page">
-      <section className="section-wrap inner-hero">
-        <p className="eyebrow">
-          <span className="eyebrow-line" /> CONTACT LEANBOX
-        </p>
-        <h1>
-          Questions, catering,<br />
-          <em>or custom plans.</em>
-        </h1>
-        <p>
-          Reach our Uzanbazar kitchen team directly for subscription support, corporate meal drops, or delivery zone confirmation in Guwahati.
-        </p>
-      </section>
-
-      <section className="section-wrap contact-page-grid">
-        <div className="contact-info-card">
-          <p className="eyebrow">
-            <span className="eyebrow-line" /> DIRECT CHANNELS
-          </p>
-          <h2>Talk to our kitchen desk.</h2>
-          <p className="muted-copy">
-            Prefer a quick call or WhatsApp message? Connect directly with our Guwahati operations desk.
-          </p>
-
-          <div className="contact-details-list">
-            <div>
-              <span>PHONE & WHATSAPP</span>
-              <a href={`tel:${leanboxPhoneRaw.startsWith("+") ? leanboxPhoneRaw : `+${leanboxPhoneRaw}`}`}>
-                {leanboxPhone}
-              </a>
-            </div>
-            <div>
-              <span>KITCHEN ADDRESS</span>
-              <p>{leanboxAddress}</p>
-            </div>
-            <div>
-              <span>INSTAGRAM</span>
-              <a href={leanboxInstagram} target="_blank" rel="noreferrer">
-                @leanbox.meal ↗
-              </a>
-            </div>
-          </div>
-
-          <div className="contact-action-row">
-            <a className="button button-orange" href={whatsappUrl} target="_blank" rel="noreferrer">
-              Message on WhatsApp →
-            </a>
-            <a className="button button-outline" href={googleMapsSearchUrl} target="_blank" rel="noreferrer">
-              Directions ↗
-            </a>
-          </div>
-        </div>
-
-        <form className="contact-form-card" onSubmit={handleSubmit}>
-          <p className="eyebrow">
-            <span className="eyebrow-line" /> PREPARE YOUR MESSAGE
-          </p>
-          <div className="contact-form-fields">
-            <label>
-              <span>YOUR NAME</span>
-              <input
-                required
-                placeholder="Full name"
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-              />
-            </label>
-            <label>
-              <span>PHONE NUMBER</span>
-              <input
-                required
-                type="tel"
-                placeholder="+91 98..."
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              />
-            </label>
-            <label>
-              <span>GUWAHATI AREA / PIN</span>
-              <input
-                placeholder="e.g. Uzanbazar / 781001"
-                value={form.area}
-                onChange={(e) => setForm({ ...form, area: e.target.value })}
-              />
-            </label>
-            <label>
-              <span>TOPIC</span>
-              <select
-                value={form.topic}
-                onChange={(e) => setForm({ ...form, topic: e.target.value })}
-              >
-                <option>Subscription inquiry</option>
-                <option>Delivery zone confirmation</option>
-                <option>Custom macro or dietary note</option>
-                <option>Corporate / gym bulk boxes</option>
-              </select>
-            </label>
-            <label className="full-span">
-              <span>HOW CAN WE HELP?</span>
-              <textarea
-                required
-                rows={4}
-                placeholder="Share your goal, preferred lunch/dinner window, or questions..."
-                value={form.message}
-                onChange={(e) => setForm({ ...form, message: e.target.value })}
-              />
-            </label>
-          </div>
-          <button type="submit" className="button button-orange contact-submit-btn">
-            Prepare WhatsApp / Email Brief →
-          </button>
-
-          {brief && (
-            <div className="contact-brief-preview" role="status">
-              <div className="contact-brief-head">
-                <strong>Ready to send</strong>
-                <button type="button" onClick={copyBrief}>
-                  {copied ? "Copied ✓" : "Copy text"}
-                </button>
-              </div>
-              <pre>{brief}</pre>
-              <a className="button button-outline" href={whatsappUrl} target="_blank" rel="noreferrer">
-                Open in WhatsApp with this message ↗
-              </a>
-            </div>
-          )}
-        </form>
-      </section>
-
-      <section className="section-wrap contact-map-section">
-        <div className="contact-map-head">
-          <div>
+      <section className="section-wrap contact-section">
+        <div className="contact-grid">
+          <div className="contact-left">
             <p className="eyebrow">
-              <span className="eyebrow-line" /> FIND US ON THE MAP
+              <span className="eyebrow-line" /> INITIATE A CONSULTATION
             </p>
             <h2>
-              Uzanbazar,<br />
-              <em>Guwahati.</em>
+              Tell us about<br />
+              <em>your routine & goals.</em>
             </h2>
+            <p className="contact-copy">
+              Share your daily schedule, Guwahati delivery neighborhood, and nutrition preferences so our kitchen desk can help tailor your meal subscription.
+            </p>
+
+            <div className="contact-note">
+              <span>DIRECT KITCHEN LINE</span>
+              <p>Prefer an immediate telephone or WhatsApp conversation with our Guwahati team?</p>
+              <a href={whatsappUrl} className="contact-whatsapp" target="_blank" rel="noreferrer">
+                CONNECT ON WHATSAPP ({leanboxPhone}) <Arrow />
+              </a>
+              <p className="contact-ig-line">
+                Instagram:{" "}
+                <a href={leanboxInstagram} target="_blank" rel="noreferrer">
+                  @leanbox.meal
+                </a>
+              </p>
+            </div>
           </div>
-          <p className="muted-copy">
-            19, Satya Bora Road, Uzanbazar, Guwahati-781001 — our central dispatch point for daily meal drops across the city.
-          </p>
+
+          <div className="contact-right">
+            <form className="contact-form" onSubmit={makeBrief}>
+              <div className="form-grid">
+                <label>
+                  Your name
+                  <input
+                    required
+                    placeholder="Full Name"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  />
+                </label>
+                <label>
+                  Email address
+                  <input
+                    type="email"
+                    placeholder="you@domain.com"
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  />
+                </label>
+                <label>
+                  Phone number
+                  <input
+                    required
+                    type="tel"
+                    placeholder={leanboxPhone}
+                    value={form.phone}
+                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  />
+                </label>
+                <label>
+                  Inquiry type
+                  <select
+                    value={form.topic}
+                    onChange={(e) => setForm({ ...form, topic: e.target.value })}
+                  >
+                    <option>Subscription inquiry</option>
+                    <option>Delivery zone confirmation</option>
+                    <option>Custom macro or dietary note</option>
+                    <option>Corporate / gym bulk boxes</option>
+                  </select>
+                </label>
+                <label>
+                  Guwahati area / PIN
+                  <input
+                    placeholder="e.g. Uzanbazar / 781001"
+                    value={form.area}
+                    onChange={(e) => setForm({ ...form, area: e.target.value })}
+                  />
+                </label>
+                <label>
+                  Goal focus
+                  <select
+                    value={form.goal}
+                    onChange={(e) => setForm({ ...form, goal: e.target.value })}
+                  >
+                    <option>Body recomposition</option>
+                    <option>Fat loss (Cut)</option>
+                    <option>Muscle gain (Bulk)</option>
+                    <option>Daily balanced routine</option>
+                  </select>
+                </label>
+                <label className="form-wide">
+                  Tell us about your requirements
+                  <textarea
+                    required
+                    rows={4}
+                    placeholder="Share your preferred delivery window (Lunch / Dinner), dietary preferences, or questions..."
+                    value={form.message}
+                    onChange={(e) => setForm({ ...form, message: e.target.value })}
+                  />
+                </label>
+              </div>
+              <button className="form-button" type="submit">
+                PREPARE YOUR INQUIRY BRIEF <Arrow />
+              </button>
+            </form>
+
+            {brief && (
+              <div className="brief-box" role="status">
+                <div className="brief-head">
+                  <h3>Your Prepared Inquiry</h3>
+                  <button type="button" onClick={copyBrief}>
+                    Copy brief text
+                  </button>
+                </div>
+                <pre>{brief}</pre>
+                <div className="brief-actions">
+                  <a className="text-link" href={whatsappUrl} target="_blank" rel="noreferrer">
+                    Send directly via WhatsApp <Arrow />
+                  </a>
+                </div>
+                {status && <p className="brief-status">{status}</p>}
+              </div>
+            )}
+          </div>
         </div>
-        <GoogleMap className="contact-page-map" />
+      </section>
+
+      <section className="section-wrap location-section">
+        <div className="location-grid">
+          <div>
+            <p className="eyebrow">
+              <span className="eyebrow-line" /> VISIT OUR KITCHEN HUB
+            </p>
+            <h2>
+              Find us in<br />
+              <em>Uzanbazar, Guwahati.</em>
+            </h2>
+            <p className="location-address">{leanboxAddress}</p>
+            <a
+              className="text-link location-map-cta"
+              href={googleMapsSearchUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open in Google Maps <Arrow />
+            </a>
+            <p className="map-note">
+              Central batch-prep kitchen and dispatch hub serving Guwahati neighborhoods across Lunch and Dinner windows.
+            </p>
+          </div>
+          <GoogleMap className="contact-page-map" />
+        </div>
       </section>
     </main>
   );
