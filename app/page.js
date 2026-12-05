@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { coreStaples, goals, menu, planRates, zones } from "../lib/data";
+import { comfortMeals, coreStaples, goals, menu, planRates, zones } from "../lib/data";
 import GoogleMap from "../components/GoogleMap";
 import LeanBoxChat from "../components/LeanBoxChat";
 import { Arrow, BoxIcon, CheckIcon, ClockIcon, PinIcon, SparkIcon } from "../components/Icons";
@@ -30,6 +30,7 @@ function MacroStat({ label, value, unit }) {
 export default function Home() {
   const [dayIndex, setDayIndex] = useState(0);
   const [goal, setGoal] = useState("recomp");
+  const [dietTab, setDietTab] = useState("nonveg");
   const [mealsPerDay, setMealsPerDay] = useState(1);
   const [daysPerWeek, setDaysPerWeek] = useState(6);
   const [duration, setDuration] = useState(1);
@@ -323,6 +324,48 @@ export default function Home() {
                     </button>
                   </div>
                 </div>
+              </div>
+            </div>
+
+            {/* Veg / Non-Veg All-Time Comfort Replacement Meals */}
+            <div className="comfort-section home-comfort-section">
+              <div className="comfort-head">
+                <div>
+                  <p className="eyebrow"><span className="eyebrow-line" /> ALL-TIME COMFORT REPLACEMENTS</p>
+                  <h3>Veg &amp; Non-Veg classics.<br /><em>Swap anytime.</em></h3>
+                </div>
+                <div className="diet-toggle" role="tablist" aria-label="Filter Veg or Non-Veg comfort meals">
+                  <button
+                    type="button"
+                    className={dietTab === "veg" ? "active" : ""}
+                    onClick={() => setDietTab("veg")}
+                  >
+                    <span className="diet-dot veg" /> Veg (5)
+                  </button>
+                  <button
+                    type="button"
+                    className={dietTab === "nonveg" ? "active" : ""}
+                    onClick={() => setDietTab("nonveg")}
+                  >
+                    <span className="diet-dot nonveg" /> Non-Veg (5)
+                  </button>
+                </div>
+              </div>
+
+              <div className="comfort-grid">
+                {comfortMeals[dietTab].map((item, idx) => (
+                  <article className="comfort-card" key={item.name}>
+                    <div className="comfort-photo">
+                      <img src={item.image} alt={item.name} loading="lazy" />
+                      <span className="comfort-num">0{idx + 1}</span>
+                    </div>
+                    <div className="comfort-body">
+                      <span className="comfort-macros">{item.macros}</span>
+                      <h4>{item.name}</h4>
+                      <p>{item.note}</p>
+                    </div>
+                  </article>
+                ))}
               </div>
             </div>
           </div>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import GoogleMap from "../../components/GoogleMap";
+import { Arrow, InstagramIcon, WhatsAppIcon } from "../../components/Icons";
 import {
   googleMapsSearchUrl,
   leanboxAddress,
@@ -9,14 +10,6 @@ import {
   leanboxPhone,
   leanboxPhoneRaw,
 } from "../../lib/location";
-
-function Arrow() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="icon-arrow">
-      <path d="M3.5 10h12m-5-5 5 5-5 5" />
-    </svg>
-  );
-}
 
 export default function ContactPage() {
   const [form, setForm] = useState({
@@ -61,7 +54,7 @@ export default function ContactPage() {
             </p>
             <h2>
               Tell us about<br />
-              <em>your routine & goals.</em>
+              <em>your routine &amp; goals.</em>
             </h2>
             <p className="contact-copy">
               Share your daily schedule, Guwahati delivery neighborhood, and nutrition preferences so our kitchen desk can help tailor your meal subscription.
@@ -69,21 +62,24 @@ export default function ContactPage() {
 
             <div className="contact-note">
               <span>DIRECT KITCHEN LINE</span>
-              <p>Prefer an immediate telephone or WhatsApp conversation with our Guwahati team?</p>
-              <a href={whatsappUrl} className="contact-whatsapp" target="_blank" rel="noreferrer">
-                CONNECT ON WHATSAPP ({leanboxPhone}) <Arrow />
-              </a>
-              <p className="contact-ig-line">
-                Instagram:{" "}
-                <a href={leanboxInstagram} target="_blank" rel="noreferrer">
-                  @leanbox.meal
+              <p>Prefer an immediate telephone or WhatsApp conversation with our Guwahati team? Reach us at {leanboxPhone}.</p>
+              <div className="contact-social-buttons">
+                <a href={whatsappUrl} className="contact-whatsapp" target="_blank" rel="noreferrer">
+                  <WhatsAppIcon />
+                  <span>CONNECT ON WHATSAPP</span>
+                  <Arrow />
                 </a>
-              </p>
+                <a href={leanboxInstagram} className="contact-instagram" target="_blank" rel="noreferrer">
+                  <InstagramIcon />
+                  <span>@leanbox.meal</span>
+                  <Arrow diagonal />
+                </a>
+              </div>
             </div>
           </div>
 
           <div className="contact-right">
-            <form className="contact-form" onSubmit={makeBrief}>
+            <form className="contact-form editorial-contact-form" onSubmit={makeBrief}>
               <div className="form-grid">
                 <label>
                   Your name
@@ -108,7 +104,7 @@ export default function ContactPage() {
                   <input
                     required
                     type="tel"
-                    placeholder={leanboxPhone}
+                    placeholder="Phone number"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                   />
@@ -171,8 +167,10 @@ export default function ContactPage() {
                 </div>
                 <pre>{brief}</pre>
                 <div className="brief-actions">
-                  <a className="text-link" href={whatsappUrl} target="_blank" rel="noreferrer">
-                    Send directly via WhatsApp <Arrow />
+                  <a className="contact-whatsapp" href={whatsappUrl} target="_blank" rel="noreferrer">
+                    <WhatsAppIcon />
+                    <span>SEND ON WHATSAPP</span>
+                    <Arrow />
                   </a>
                 </div>
                 {status && <p className="brief-status">{status}</p>}

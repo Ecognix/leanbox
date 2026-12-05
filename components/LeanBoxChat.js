@@ -1,21 +1,31 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Arrow, CheckIcon } from "./Icons";
+import { Arrow, CheckIcon, HistoryIcon, TrashIcon } from "./Icons";
 
-const SESSIONS_KEY = "leanbox-ai-sessions-v1";
+const SESSIONS_KEY = "leanbox-ai-sessions-v2";
 const uid = () => Math.random().toString(36).slice(2, 10);
 const makeSession = () => ({ id: uid(), title: "New chat", updatedAt: Date.now(), messages: [] });
-const getTitle = (messages) => messages.find((m) => m.role === "user")?.content?.trim().slice(0, 48) || "New chat";
+const getTitle = (messages) => messages.find((m) => m.role === "user")?.content?.trim().slice(0, 50) || "New chat";
 
 const SUGGESTIONS = [
   { t: "Best plan for fat loss", p: "Which LeanBox track and calorie range is best for fat loss?" },
   { t: "Muscle gain macros", p: "What are the calories and protein in the Lean Bulk track?" },
+  { t: "Veg & Non-Veg comfort swaps", p: "Tell me about the all-time comfort replacement meals for Veg and Non-Veg." },
   { t: "How the 6-day wheel works", p: "Explain how the 3+1 menu and 6-day flavor wheel work." },
   { t: "Guwahati delivery zones", p: "Which areas in Guwahati do you deliver to, and what are the time windows?" },
   { t: "Weekly vs monthly pricing", p: "Compare Weekly, Bi-weekly, and Monthly meal pricing." },
-  { t: "Swapping & pausing meals", p: "How do I swap a dish or pause a delivery day?" },
 ];
+
+function formatTime(ts) {
+  if (!ts) return "Just now";
+  const d = new Date(ts);
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) {
+    return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+  return d.toLocaleDateString([], { month: "short", day: "numeric" });
+}
 
 function renderFormattedText(text) {
   const paragraphs = text.split(/\n{2,}/);
@@ -23,7 +33,7 @@ function renderFormattedText(text) {
     const lines = block.split("\n").filter(Boolean);
     if (lines.every((l) => /^[-*]\s+/.test(l.trim()))) {
       return (
-        <ul key={i} className="lbc-list">
+        <ul key={i}>
           {lines.map((l, j) => (
             <li key={j}>{renderInlineBold(l.replace(/^[-*]\s+/, ""))}</li>
           ))}
@@ -31,7 +41,7 @@ function renderFormattedText(text) {
       );
     }
     return (
-      <p key={i} className="lbc-p">
+      <p key={i}>
         {lines.map((l, j) => (
           <span key={j}>
             {j > 0 && <br />}
@@ -82,7 +92,7 @@ export default function LeanBoxChat({ onClose = null }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions.slice(0, 20)));
+      localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions.slice(0, 25)));
     } catch {}
   }, [sessions]);
 
@@ -102,6 +112,23 @@ export default function LeanBoxChat({ onClose = null }) {
     setHistoryOpen(false);
     inputRef.current?.focus();
   }, []);
+
+  const deleteSession = useCallback(
+    (id, e) => {
+      e.stopPropagation();
+      setSessions((prev) => {
+        const filtered = prev.filter((s) => s.id !== id);
+        if (!filtered.length) {
+          const fresh = makeSession();
+          setActiveId(fresh.id);
+          return [fresh];
+        }
+        if (id === activeId) setActiveId(filtered[0].id);
+        return filtered;
+      });
+    },
+    [activeId]
+  );
 
   const sendMessage = useCallback(
     async (overrideText) => {
@@ -165,24 +192,40 @@ export default function LeanBoxChat({ onClose = null }) {
   }
 
   return (
-    <div className={`lbc-root ${onClose ? "lbc-overlay" : ""}`}>
-      <div className="lbc-topbar">
-        <div className="lbc-brand">
-          <span className="brand-mark" aria-hidden="true">L</span>
-          <div>
-            <strong>LEANBOX AI</strong>
-            <span>Macro &amp; Meal Assistant · Guwahati</span>
-          </div>
+    <div className={`tc ${onClose ? "tc-overlay" : ""}`}>
+      <div className="tc-widget-head">
+        <span className="brand-mark" aria-hidden="true">L</span>
+        <div>
+          <h2>Diet Assistant AI</h2>
+          <p>LeanBox Nutrition &amp; Guwahati Delivery Desk</p>
         </div>
-        <div className="lbc-top-actions">
-          <button type="button" className="lbc-icon-btn" onClick={() => setHistoryOpen(!historyOpen)}>
-            History ({sessions.length})
+        <div className="tc-widget-actions">
+          <button
+            type="button"
+            className="tc-ibtn tc-history-btn"
+            onClick={() => setHistoryOpen(!historyOpen)}
+            aria-label="Toggle chat history"
+            title="Chat history"
+          >
+            <HistoryIcon />
+            <span>History</span>
           </button>
-          <button type="button" className="lbc-icon-btn" onClick={startNewChat}>
-            + New chat
+          <button
+            type="button"
+            className="tc-ibtn"
+            onClick={startNewChat}
+            aria-label="New chat"
+            title="New chat"
+          >
+            <span>+</span>
           </button>
           {onClose && (
-            <button type="button" className="lbc-close-btn" onClick={onClose} aria-label="Close AI chat">
+            <button
+              type="button"
+              className="tc-ibtn tc-close-btn"
+              onClick={onClose}
+              aria-label="Close Diet Assistant AI"
+            >
               ×
             </button>
           )}
@@ -190,40 +233,69 @@ export default function LeanBoxChat({ onClose = null }) {
       </div>
 
       {historyOpen && (
-        <div className="lbc-history-drawer">
-          <div className="lbc-history-head">
-            <strong>Recent chats</strong>
-            <button type="button" onClick={() => setHistoryOpen(false)}>×</button>
-          </div>
-          <div className="lbc-history-list">
-            {sessions.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                className={s.id === current?.id ? "active" : ""}
-                onClick={() => {
-                  setActiveId(s.id);
-                  setHistoryOpen(false);
-                }}
-              >
-                <strong>{s.title}</strong>
-                <span>{s.messages.length} messages</span>
+        <div className="tc-history-backdrop" onClick={() => setHistoryOpen(false)}>
+          <aside className="tc-history" onClick={(e) => e.stopPropagation()}>
+            <div className="tc-history-title">
+              <div>
+                <h2>Chat History</h2>
+                <p>{sessions.length} saved conversation{sessions.length > 1 ? "s" : ""}</p>
+              </div>
+              <button type="button" className="tc-ibtn" onClick={() => setHistoryOpen(false)} aria-label="Close history">
+                ×
               </button>
-            ))}
-          </div>
+            </div>
+
+            <div className="tc-history-list">
+              {sessions.map((s) => (
+                <div
+                  key={s.id}
+                  role="button"
+                  tabIndex={0}
+                  className={`tc-history-item ${s.id === current?.id ? "active" : ""}`}
+                  onClick={() => {
+                    setActiveId(s.id);
+                    setHistoryOpen(false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      setActiveId(s.id);
+                      setHistoryOpen(false);
+                    }
+                  }}
+                >
+                  <div className="tc-history-item-top">
+                    <strong>{s.title}</strong>
+                    <button
+                      type="button"
+                      className="tc-history-del"
+                      onClick={(e) => deleteSession(s.id, e)}
+                      aria-label="Delete chat"
+                    >
+                      <TrashIcon />
+                    </button>
+                  </div>
+                  <span>{formatTime(s.updatedAt)} · {s.messages.length} msgs</span>
+                </div>
+              ))}
+            </div>
+
+            <button type="button" className="tc-history-new" onClick={startNewChat}>
+              + Start new chat
+            </button>
+          </aside>
         </div>
       )}
 
-      <div className="lbc-scroll" ref={scrollRef}>
-        <div className="lbc-col">
+      <div className="tc-scroll" ref={scrollRef}>
+        <div className="tc-col">
           {messages.length === 0 ? (
-            <div className="lbc-empty">
-              <span className="lbc-badge">LEANBOX AI · TORQE ENGINE</span>
-              <h1>Ask anything about<br /><em>your macros &amp; meals.</em></h1>
+            <div className="tc-empty">
+              <span className="brand-mark tc-empty-mark" aria-hidden="true">L</span>
+              <h1>What are your macro goals today?</h1>
               <p>
-                Get instant guidance on Cut, Recomp, or Bulk tracks, the 6-day menu wheel, or Guwahati delivery windows.
+                Ask about Cut, Recomp, or Bulk tracks, Veg &amp; Non-Veg comfort swaps, or Guwahati delivery windows.
               </p>
-              <div className="lbc-sug-grid">
+              <div className="tc-sug">
                 {SUGGESTIONS.map((item) => (
                   <button key={item.t} type="button" onClick={() => sendMessage(item.p)}>
                     <span>{item.t}</span>
@@ -235,15 +307,15 @@ export default function LeanBoxChat({ onClose = null }) {
           ) : (
             messages.map((msg) =>
               msg.role === "user" ? (
-                <div key={msg.id} className="lbc-msg-user">
+                <div key={msg.id} className="tc-user">
                   {msg.content}
                 </div>
               ) : (
-                <div key={msg.id} className="lbc-msg-bot">
-                  <span className="brand-mark lbc-bot-mark" aria-hidden="true">L</span>
-                  <div className="lbc-bot-body">
-                    <div className="lbc-bot-content">{renderFormattedText(msg.content)}</div>
-                    <div className="lbc-bot-actions">
+                <div key={msg.id} className="tc-bot">
+                  <span className="brand-mark tc-av" aria-hidden="true">L</span>
+                  <div className="tc-body">
+                    <div className="tc-md">{renderFormattedText(msg.content)}</div>
+                    <div className="tc-actions">
                       <button type="button" onClick={() => copyMessage(msg.id, msg.content)}>
                         {copiedId === msg.id ? <><CheckIcon /> Copied</> : "Copy"}
                       </button>
@@ -255,9 +327,9 @@ export default function LeanBoxChat({ onClose = null }) {
           )}
 
           {busy && (
-            <div className="lbc-msg-bot">
-              <span className="brand-mark lbc-bot-mark" aria-hidden="true">L</span>
-              <div className="lbc-dots" aria-label="Thinking">
+            <div className="tc-bot">
+              <span className="brand-mark tc-av" aria-hidden="true">L</span>
+              <div className="tc-dots" aria-label="Thinking">
                 <span /><span /><span />
               </div>
             </div>
@@ -266,24 +338,32 @@ export default function LeanBoxChat({ onClose = null }) {
       </div>
 
       <form
-        className="lbc-composer"
+        className="tc-composer"
         onSubmit={(e) => {
           e.preventDefault();
           sendMessage();
         }}
       >
-        <div className="lbc-composer-inner">
-          <input
+        <div className="tc-box">
+          <textarea
             ref={inputRef}
+            rows={1}
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask LeanBox AI about macros, menu, plans, or Guwahati delivery..."
-            aria-label="Message LeanBox AI"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+              }
+            }}
+            placeholder="Ask Diet Assistant AI about macros, menu, or Guwahati delivery..."
+            aria-label="Ask Diet Assistant AI"
           />
-          <button type="submit" disabled={busy || !input.trim()} aria-label="Send">
+          <button className="tc-send" type="submit" disabled={busy || !input.trim()} aria-label="Send message">
             <Arrow />
           </button>
         </div>
+        <p className="tc-note">LeanBox Diet Assistant AI · Guwahati Nutrition Desk</p>
       </form>
     </div>
   );
