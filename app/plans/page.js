@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { planRates } from "../../lib/data";
+import { Arrow } from "../../components/Icons";
 
 const money = (value) => `₹${value.toLocaleString("en-IN")}`;
 

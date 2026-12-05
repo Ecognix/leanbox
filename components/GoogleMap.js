@@ -1,4 +1,5 @@
 import { googleMapsEmbedUrl, googleMapsSearchUrl, leanboxAddress } from "../lib/location";
+import { Arrow } from "./Icons";
 
 export default function GoogleMap({ className = "" }) {
   return (
@@ -17,7 +18,7 @@ export default function GoogleMap({ className = "" }) {
         <small>19, Satya Bora Road</small>
       </div>
       <a className="map-google-link" href={googleMapsSearchUrl} target="_blank" rel="noreferrer">
-        Open in Google Maps <span aria-hidden="true">↗</span>
+        Open in Google Maps <Arrow diagonal />
       </a>
     </div>
   );

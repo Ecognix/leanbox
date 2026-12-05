@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { zones } from "../../lib/data";
 import GoogleMap from "../../components/GoogleMap";
+import { Arrow, CheckIcon } from "../../components/Icons";
 
 export default function DeliveryPage() {
   const [query, setQuery] = useState("");

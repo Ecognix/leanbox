@@ -3,18 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { endDemoSession, getDemoSession } from "../lib/demo-auth";
-
-function Arrow({ diagonal = false }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="icon-arrow">
-      {diagonal ? (
-        <path d="M5 15 15 5M6 5h9v9" />
-      ) : (
-        <path d="M3.5 10h12m-5-5 5 5-5 5" />
-      )}
-    </svg>
-  );
-}
+import { Arrow } from "./Icons";
 
 function BrandMark() {
   return <span className="brand-mark" aria-hidden="true">L</span>;
@@ -102,11 +91,11 @@ export function SiteHeader() {
           </a>
           {user ? (
             <>
-              <a className="button button-outline button-small account-link" href="/dashboard">My box</a>
+              <a className="button button-dark button-small account-link" href="/dashboard">My box</a>
               <button className="button button-outline button-small logout-button" onClick={logOut}>Log out</button>
             </>
           ) : (
-            <a className="header-login" href="/login">Log in</a>
+            <a className="button button-dark button-small header-login-btn" href="/login">Log in</a>
           )}
           <a className="button button-orange button-small header-cta" href="/signup">
             Start subscription <Arrow />
@@ -146,30 +135,29 @@ export function SiteHeader() {
               ))}
             </nav>
 
-            <div className="menu-cta-wrap">
-              <a className="menu-cta-button" href="/signup" onClick={() => setMenuOpen(false)}>
+            <div className="menu-cta-row">
+              <a className="button button-orange menu-subs-btn" href="/signup" onClick={() => setMenuOpen(false)}>
                 <span>Start subscription</span>
                 <Arrow />
               </a>
               {user ? (
-                <div className="menu-auth-row">
-                  <a className="button button-outline" href="/dashboard" onClick={() => setMenuOpen(false)}>
+                <>
+                  <a className="button button-dark menu-login-btn" href="/dashboard" onClick={() => setMenuOpen(false)}>
                     My box
                   </a>
-                  <button type="button" className="button button-outline" onClick={logOut}>
+                  <button type="button" className="button button-outline menu-login-btn" onClick={logOut}>
                     Log out
                   </button>
-                </div>
+                </>
               ) : (
-                <a className="menu-login-link" href="/login" onClick={() => setMenuOpen(false)}>
-                  Member log in <Arrow />
+                <a className="button button-dark menu-login-btn" href="/login" onClick={() => setMenuOpen(false)}>
+                  Log in
                 </a>
               )}
             </div>
 
             <div className="menu-bottom">
               <p>
-                PRECISION NUTRITION.<br />
                 19, SATYA BORA ROAD, UZANBAZAR, GUWAHATI.
               </p>
               <a href="/contact" onClick={() => setMenuOpen(false)}>
@@ -215,7 +203,7 @@ export function SiteFooter() {
       </div>
       <div className="section-wrap footer-bottom">
         <span>© {new Date().getFullYear()} LEANBOX · GUWAHATI, ASSAM</span>
-        <span>MENU, NUTRITION & DELIVERY DETAILS SHOWN ARE SAMPLE PREVIEWS</span>
+        <span>PRECISION NUTRITION · GUWAHATI</span>
       </div>
     </footer>
   );
