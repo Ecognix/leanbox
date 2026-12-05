@@ -267,19 +267,20 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="goal-tabs" role="tablist" aria-label="Goal macro track">
-              {Object.entries(goals).map(([key, item]) => (
-                <button
-                  key={key}
-                  role="tab"
-                  aria-selected={goal === key}
-                  className={goal === key ? "goal-tab active" : "goal-tab"}
-                  onClick={() => setGoal(key)}
-                >
-                  <span>{item.label}</span>
-                  <Arrow />
-                </button>
-              ))}
+            <div className="goal-select-wrap">
+              <label className="goal-select-label" htmlFor="home-goal-select">SELECT GOAL TRACK</label>
+              <select
+                id="home-goal-select"
+                className="goal-select"
+                value={goal}
+                onChange={(event) => setGoal(event.target.value)}
+              >
+                {Object.entries(goals).map(([key, item]) => (
+                  <option key={key} value={key}>
+                    {item.label} — {item.note}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="wheel-layout">

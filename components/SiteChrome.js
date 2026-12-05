@@ -61,12 +61,6 @@ export function SiteHeader() {
 
   return (
     <>
-      <div className="announcement">
-        <span className="status-dot" />
-        <span>GUWAHATI, MEET YOUR NEW ROUTINE</span>
-        <a href="/#how-it-works">A better way to eat well <Arrow diagonal /></a>
-      </div>
-
       <header className={`site-header ${menuOpen ? "menu-open" : ""}`}>
         <a className="brand" href="/" aria-label="LeanBox home">
           <BrandMark />
@@ -113,6 +107,12 @@ export function SiteHeader() {
           </button>
         </div>
       </header>
+
+      <div className="announcement">
+        <span className="status-dot" />
+        <span>GUWAHATI, MEET YOUR NEW ROUTINE</span>
+        <a href="/#how-it-works">A better way to eat well <Arrow diagonal /></a>
+      </div>
 
       {menuOpen && (
         <div className="menu-panel" id="site-menu">

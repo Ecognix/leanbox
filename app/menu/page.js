@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { coreStaples, goals, menu } from "../../lib/data";
+import { Arrow } from "../../components/Icons";
 
 export default function MenuPage() {
   const [dayIndex, setDayIndex] = useState(0);
@@ -26,29 +27,59 @@ export default function MenuPage() {
             </article>
           ))}
         </div>
-        <div className="goal-tabs" role="group" aria-label="Select sample menu goal">
-          {Object.entries(goals).map(([key, item]) => <button key={key} className={goal === key ? "goal-tab active" : "goal-tab"} aria-pressed={goal === key} onClick={() => setGoal(key)}>{item.label}<span>→</span></button>)}
+        <div className="goal-select-wrap">
+          <label className="goal-select-label" htmlFor="route-goal-select">SELECT GOAL TRACK</label>
+          <select
+            id="route-goal-select"
+            className="goal-select"
+            value={goal}
+            onChange={(event) => setGoal(event.target.value)}
+          >
+            {Object.entries(goals).map(([key, item]) => (
+              <option key={key} value={key}>
+                {item.label} — {item.note}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="route-menu-layout">
           <div className="wheel-days" role="group" aria-label="Select a menu day">
-            {menu.map((item, index) => <button key={item.day} className={dayIndex === index ? "wheel-day active" : "wheel-day"} aria-pressed={dayIndex === index} onClick={() => setDayIndex(index)}><span>DAY</span><strong>0{item.day}</strong></button>)}
+            {menu.map((item, index) => (
+              <button
+                key={item.day}
+                className={dayIndex === index ? "wheel-day active" : "wheel-day"}
+                aria-pressed={dayIndex === index}
+                onClick={() => setDayIndex(index)}
+              >
+                <span>DAY</span>
+                <strong>0{item.day}</strong>
+              </button>
+            ))}
           </div>
           <article className="menu-feature">
-            <div className="menu-photo"><img src={meal.image} alt={meal.name} /><span className="menu-day-badge">DAY 0{meal.day} / 06</span><span className="menu-special-badge"><i /> CHEF SPECIAL ROTATION</span></div>
+            <div className="menu-photo">
+              <img src={meal.image} alt={meal.name} />
+              <span className="menu-day-badge">DAY 0{meal.day} / 06</span>
+              <span className="menu-special-badge">CHEF SPECIAL ROTATION</span>
+            </div>
             <div className="menu-content">
-              <span className="menu-kicker">{goals[goal].label} · SAMPLE MENU</span>
+              <span className="menu-kicker">{goals[goal].label} · MENU</span>
               <h2 className="route-meal-title">{meal.name}</h2>
-              <p className="special-line"><span>CHEF'S ROTATION</span><strong>{meal.special}</strong></p>
+              <p className="special-line"><span>CHEF&apos;S ROTATION</span><strong>{meal.special}</strong></p>
               <p className="ingredients">{meal.ingredients}</p>
               <div className="menu-macros">
-                {[["Energy", macros.calories, " kcal"], ["Protein", macros.protein, "g"], ["Carbs", macros.carbs, "g"], ["Fats", macros.fats, "g"]].map(([label, value, unit]) => <div className="macro-stat" key={label}><strong>{value}<small>{unit}</small></strong><span>{label}</span></div>)}
+                {[["Energy", macros.calories, " kcal"], ["Protein", macros.protein, "g"], ["Carbs", macros.carbs, "g"], ["Fats", macros.fats, "g"]].map(([label, value, unit]) => (
+                  <div className="macro-stat" key={label}>
+                    <strong>{value}<small>{unit}</small></strong>
+                    <span>{label}</span>
+                  </div>
+                ))}
               </div>
               <p className="menu-foot">ALLERGENS: {meal.allergens}</p>
             </div>
           </article>
         </div>
-        <p className="menu-disclaimer">Sample meals and nutrition estimates only. Final recipes, portions and allergen handling must be confirmed before launch.</p>
-        <a className="button button-orange route-cta" href="/signup">Build my meal plan <span>→</span></a>
+        <a className="button button-orange route-cta" href="/signup">Build my meal plan <Arrow /></a>
       </section>
     </main>
   );
