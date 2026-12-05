@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { coreStaples, goals, menu, planRates, zones } from "../lib/data";
 import GoogleMap from "../components/GoogleMap";
+import LeanBoxChat from "../components/LeanBoxChat";
 import { Arrow, BoxIcon, CheckIcon, ClockIcon, PinIcon, SparkIcon } from "../components/Icons";
 
 const money = (value) => `₹${value.toLocaleString("en-IN")}`;
@@ -277,7 +278,7 @@ export default function Home() {
               >
                 {Object.entries(goals).map(([key, item]) => (
                   <option key={key} value={key}>
-                    {item.label} — {item.note}
+                    {item.label}
                   </option>
                 ))}
               </select>
@@ -561,30 +562,12 @@ export default function Home() {
         </section>
       </main>
 
-      <button className="floating-chat" onClick={() => setChatOpen(true)} aria-label="Open LeanBox concierge">
-        <span>LB</span>
+      <button className="floating-chat" onClick={() => setChatOpen(true)} aria-label="Open Diet Assistant AI">
+        <SparkIcon />
+        <span>Diet Assistant AI</span>
       </button>
 
-      {chatOpen && (
-        <section className="chat-window" aria-label="LeanBox concierge">
-          <div className="chat-window-head">
-            <div className="concierge-brand"><BrandMark /><span>LEANBOX CONCIERGE</span></div>
-            <button onClick={() => setChatOpen(false)} aria-label="Close chat">×</button>
-          </div>
-          <div className="chat-messages" aria-live="polite">
-            {messages.map((message, index) => (
-              <div className={`chat-message ${message.role}`} key={`${index}-${message.role}`}>
-                <span>{message.role === "assistant" ? "LB" : "YOU"}</span>
-                <p>{message.text}</p>
-              </div>
-            ))}
-          </div>
-          <form className="chat-input" onSubmit={(event) => { event.preventDefault(); sendMessage(); }}>
-            <input aria-label="Ask LeanBox concierge" placeholder="Ask about meals or delivery..." value={chatInput} onChange={(event) => setChatInput(event.target.value)} />
-            <button aria-label="Send message"><Arrow /></button>
-          </form>
-        </section>
-      )}
+      {chatOpen && <LeanBoxChat onClose={() => setChatOpen(false)} />}
 
       {signupOpen && (
         <div className="onboarding-fullscreen" role="dialog" aria-modal="true" aria-labelledby="signup-title">

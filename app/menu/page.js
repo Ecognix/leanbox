@@ -37,7 +37,7 @@ export default function MenuPage() {
           >
             {Object.entries(goals).map(([key, item]) => (
               <option key={key} value={key}>
-                {item.label} — {item.note}
+                {item.label}
               </option>
             ))}
           </select>
